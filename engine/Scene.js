@@ -18,6 +18,12 @@ class Scene{
         for(const gameObject of this.gameObjects){
             gameObject.update()
         }
+
+        for(const gameObject of this.gameObjects.filter(go=>go.markForDelete)){
+           gameObject.broadcastMessage("onDestroy")
+        }
+
+        this.gameObjects = this.gameObjects.filter(go=>!go.markForDelete)
     }
 
     draw(ctx){
@@ -25,4 +31,8 @@ class Scene{
             gameObject.draw(ctx)
         }
     }
+}
+
+function instantiate(gameObject, position){
+    return Engine.currentScene.instantiate(gameObject, position)
 }

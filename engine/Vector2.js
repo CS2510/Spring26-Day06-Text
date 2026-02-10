@@ -13,4 +13,10 @@ class Vector2 {
 
     x
     y
+
+    clone() {
+        return new Vector2(this.x, this.y)
+    }
+
+
 }

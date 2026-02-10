@@ -7,9 +7,13 @@
  */
 class GameObject{
     components = []
+    hasStarted = false
+    markForDelete = false
+    name
 
-    constructor(){
+    constructor(name = "GameObject"){
         this.addComponent(new Transform())
+        this.name = name
     }
 
     addComponent(component, options){
@@ -19,10 +23,16 @@ class GameObject{
         return component
     }
 
+    start(){
+        this.hasStarted = true
+        this.broadcastMessage("start")
+    }
+
     update(){
-        for(const component of this.components){
-            component.update?.()
+        if(!this.hasStarted){
+            this.start()
         }
+        this.broadcastMessage("update")
     }
 
     draw(ctx){
@@ -31,7 +41,25 @@ class GameObject{
         }
     }
 
+    destroy(){
+        this.markForDelete = true
+    }
+
+    broadcastMessage(message){
+        for(const component of this.components){
+            component[message]?.()
+        }
+    }
+
+    getComponent(type){
+        return this.components.find(c=>c instanceof type)
+    }
+
     get transform(){
         return this.components[0]
+    }
+
+    static find(name){
+        return Engine.currentScene.gameObjects.find(go=>go.name == name)
     }
 }
